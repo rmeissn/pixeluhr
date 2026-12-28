@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pixeluhr">
+<meta name="theme-color" content="#10121b">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Pixeluhr</title>
+<link rel="stylesheet" href="app.css?v=11">
+</head>
+<body>
+<header>
+  <canvas id="live" hidden width="640" height="160" role="img" aria-label="What the clock is showing right now" data-i18n-aria-label="page.live"></canvas>
+  <div class="top">
+  <div id="player" hidden>
+    <div class="now"><b id="nowname"></b><small id="nowtime" role="status"></small><div class="track"><i id="nowbar"></i></div></div>
+    <button id="stop"></button>
+  </div>
+  <button id="livebtn" title="Show the clock's live picture" data-i18n-title="live.on" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="icons.svg#eye"/></svg>Live</button>
+  </div>
+  <p id="offline" role="alert" hidden></p>
+</header>
+
+<main>
+  <section id="malen" hidden>
+    <canvas id="paint" aria-label="Canvas, 32 by 8 pixels" data-i18n-aria-label="page.canvas"></canvas>
+    <div class="row tools">
+      <button data-tool="pen" class="on" title="Draw with the colour" data-i18n-title="tool.pen.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#pencil"/></svg><small data-i18n="tool.pen">Pen</small></button>
+      <button data-tool="erase" title="Erase pixels" data-i18n-title="tool.erase.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#eraser"/></svg><small data-i18n="tool.erase">Eraser</small></button>
+      <button data-tool="fill" title="Fill an area with the colour" data-i18n-title="tool.fill.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#paint-bucket"/></svg><small data-i18n="tool.fill">Fill</small></button>
+      <button id="undo" title="Undo the last stroke" data-i18n-title="tool.undo.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#undo-2"/></svg><small data-i18n="tool.undo">Undo</small></button>
+      <button id="clear" title="Clear the whole picture" data-i18n-title="tool.clear.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#trash-2"/></svg><small data-i18n="tool.clear">Clear</small></button>
+      <button id="zoom" title="Zoom: all, left half, right half" data-i18n-title="tool.zoom.tip"><svg class="i" aria-hidden="true"><use href="icons.svg#zoom-in"/></svg><small data-i18n="tool.zoom">Zoom</small></button>
+    </div>
+    <div id="palette" class="palette"></div>
+    <div class="duration"></div>
+    <div class="row two">
+      <button class="go" data-show="0" title="Show the picture on the clock now" data-i18n-title="draw.show.tip" data-i18n="show"><svg class="i" aria-hidden="true"><use href="icons.svg#play"/></svg>Show</button>
+      <button class="alt" data-show="1" title="Keep the picture in rotation with the time" data-i18n-title="draw.keep.tip" data-i18n="keep"><svg class="i" aria-hidden="true"><use href="icons.svg#pin"/></svg>Keep</button>
+    </div>
+    <div class="head"><h2 data-i18n="draw.mine">My pictures</h2><button id="save" class="ghost" title="Save the picture to the gallery" data-i18n-title="draw.save.tip" data-i18n="save"><svg class="i" aria-hidden="true"><use href="icons.svg#save"/></svg>Save</button></div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+
+  <section id="text" hidden>
+    <input id="msg" maxlength="120" placeholder="Your message" data-i18n-placeholder="msg.placeholder" enterkeyhint="send" autocomplete="off">
+    <div id="msgcolors" class="palette"></div>
+    <div class="row seg"><button data-style="normal" class="on" title="Plain text" data-i18n-title="msg.normal.tip" data-i18n="msg.normal">Normal</button><button data-style="blinken" title="Text blinks" data-i18n-title="msg.blink.tip" data-i18n="msg.blink">Blink</button><button data-style="pulsieren" title="Text gets brighter and darker" data-i18n-title="msg.pulse.tip" data-i18n="msg.pulse">Pulse</button><button data-style="verlauf" title="Text fades from the first to the second colour" data-i18n-title="msg.gradient.tip" data-i18n="msg.gradient">Gradient</button></div>
+    <div id="msgcolors2" class="palette" hidden></div>
+    <h2 data-i18n="msg.speed">Speed</h2>
+    <div class="row seg"><button data-speed="langsam" title="Long text scrolls slowly" data-i18n-title="msg.slow.tip" data-i18n="msg.slow">Slow</button><button data-speed="normal" class="on" title="Normal speed" data-i18n-title="msg.medium.tip" data-i18n="msg.normal">Normal</button><button data-speed="schnell" title="Long text scrolls fast" data-i18n-title="msg.fast.tip" data-i18n="msg.fast">Fast</button></div>
+    <h2 data-i18n="msg.background">Background</h2>
+    <div id="msgfx" class="chips"></div>
+    <h2 data-i18n="msg.sound">With sound</h2>
+    <div id="msgmelody" class="chips"></div>
+    <div class="duration"></div>
+    <button id="send" class="go wide" title="Show the message on the clock" data-i18n-title="msg.send.tip" data-i18n="msg.send"><svg class="i" aria-hidden="true"><use href="icons.svg#send"/></svg>Send</button>
+  </section>
+
+  <section id="spass" hidden>
+    <div class="duration"></div>
+    <h2 data-i18n="fx.title">Effects</h2><div id="effects" class="library full three"></div>
+    <h2 data-i18n="weather.title">Weather</h2><div id="overlays" class="tiles"></div>
+    <h2 data-i18n="light.title">Light</h2><div id="mood" class="palette"></div>
+    <label class="slide" title="Brightness of the light" data-i18n-title="light.brightness"><svg class="i" aria-hidden="true"><use href="icons.svg#sun-dim"/></svg><input id="moodb" type="range" min="5" max="120" value="80" aria-label="Brightness of the light" data-i18n-aria-label="light.brightness"><svg class="i" aria-hidden="true"><use href="icons.svg#sun"/></svg></label>
+    <h2 data-i18n="sound.title">Sounds</h2><div id="melodies" class="tiles"></div>
+    <!-- Only works with "buzzer_volume" in the clock's dev.json -->
+    <label class="slide" title="Volume" data-i18n-title="sound.volume" hidden><svg class="i" aria-hidden="true"><use href="icons.svg#volume-1"/></svg><input id="volume" type="range" min="0" max="30" aria-label="Volume" data-i18n-aria-label="sound.volume"><svg class="i" aria-hidden="true"><use href="icons.svg#volume-2"/></svg></label>
+  </section>
+
+  <section id="clips">
+    <div class="row seg"><button data-keep="0" class="on" title="Show the clip on the clock now" data-i18n-title="clips.show.tip" data-i18n="show"><svg class="i" aria-hidden="true"><use href="icons.svg#play"/></svg>Show</button><button data-keep="1" title="Keep the clip in rotation with the time" data-i18n-title="clips.keep.tip" data-i18n="keep"><svg class="i" aria-hidden="true"><use href="icons.svg#pin"/></svg>Keep</button></div>
+    <div class="duration"></div>
+    <div id="cats" class="chips"></div>
+    <div id="layouts" class="row seg" hidden><button data-layout="viermal" class="on" title="Four side by side, fills the whole clock" data-i18n-title="clips.four.tip" data-i18n="clips.four">Four times</button><button data-layout="lauf" title="Runs across the clock" data-i18n-title="clips.run.tip" data-i18n="clips.run">Runs across</button><button data-layout="einzeln" title="Once in the middle" data-i18n-title="clips.single.tip" data-i18n="clips.single">Once</button></div>
+    <div id="library" class="library"></div>
+    <p id="more" class="empty" hidden data-i18n="clips.more">Loading more …</p>
+  </section>
+
+  <section id="timer" hidden>
+    <h2 data-i18n="timer.title">Start a timer</h2>
+    <div id="presets" class="tiles"></div>
+    <div class="row two"><input id="mins" type="number" inputmode="numeric" min="1" max="99" value="25" aria-label="Minutes" data-i18n-aria-label="timer.minutes"><button id="tstart" class="go" title="Start a timer with your own time" data-i18n-title="timer.start.tip" data-i18n="timer.minutes"><svg class="i" aria-hidden="true"><use href="icons.svg#play"/></svg>Minutes</button></div>
+    <h2 data-i18n="timer.display">Display</h2>
+    <div class="row seg"><button data-minutes="0" class="on" title="Count down every second" data-i18n-title="timer.seconds.tip" data-i18n="timer.seconds">Seconds</button><button data-minutes="1" title="Show only minutes, seconds in the last minute" data-i18n-title="timer.only_minutes.tip" data-i18n="timer.only_minutes">Minutes only</button></div>
+    <h2 data-i18n="timer.sound">Sound at the end</h2>
+    <div id="timermelody" class="chips"></div>
+  </section>
+
+  <section id="uhr" hidden>
+    <h2 data-i18n="clock.design">Time: look</h2>
+    <div id="designs" class="tiles"></div>
+    <h2 data-i18n="clock.color">Time: colour</h2>
+    <div id="timecolors" class="palette"></div>
+    <h2 data-i18n="clock.rotation">What takes turns</h2>
+    <div id="screens"></div>
+    <div id="keptbox"><h2 data-i18n="clock.kept">Your pictures and clips in rotation</h2><div id="kept" class="gallery"></div></div>
+  </section>
+  <section id="eltern" hidden>
+    <form id="login">
+      <h2 id="logintitle" data-i18n="parents.title">Parents' area</h2>
+      <input id="pw" type="password" minlength="4" required placeholder="Password" data-i18n-placeholder="parents.password" autocomplete="current-password">
+      <button class="go wide" title="Open the parents' area" data-i18n-title="parents.open.tip" data-i18n="parents.open"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Open</button>
+    </form>
+    <div id="parent" hidden>
+      <h2 data-i18n="parents.brightness">Brightness of the clock</h2>
+      <label class="switch"><span data-i18n="parents.auto">Automatic</span><input id="abri" type="checkbox"></label>
+      <label class="slide" title="Brightness of the clock" data-i18n-title="parents.brightness"><svg class="i" aria-hidden="true"><use href="icons.svg#sun-dim"/></svg><input id="bri" type="range" min="1" max="255" aria-label="Brightness of the clock" data-i18n-aria-label="parents.brightness"><svg class="i" aria-hidden="true"><use href="icons.svg#sun"/></svg></label>
+      <form id="rules">
+        <h2 data-i18n="quiet.title">Quiet hours</h2>
+        <label class="switch"><span data-i18n="quiet.on">Use quiet hours</span><input id="ren" type="checkbox"></label>
+    <table><thead><tr><th></th><th data-i18n="quiet.week">Sun–Thu</th><th data-i18n="quiet.weekend">Fri, Sat</th></tr></thead>
+      <tr><th data-i18n="quiet.silent">Quiet from</th><td><input type="time" id="woche_leise" required></td><td><input type="time" id="ende_leise" required></td></tr>
+      <tr><th data-i18n="quiet.off">Off from</th><td><input type="time" id="woche_aus" required></td><td><input type="time" id="ende_aus" required></td></tr>
+      <tr><th data-i18n="quiet.morning">On in the morning</th><td><input type="time" id="woche_an" required></td><td><input type="time" id="ende_an" required></td></tr>
+    </table>
+        <label class="field" data-i18n="quiet.brightness">Brightness when “quiet”<input id="qbri" type="range" min="1" max="100"></label>
+        <button class="go wide" title="Save the quiet hours" data-i18n-title="quiet.save.tip" data-i18n="save"><svg class="i" aria-hidden="true"><use href="icons.svg#save"/></svg>Save</button>
+      </form>
+      <h2 data-i18n="own.title">Your own melodies</h2>
+      <div id="own"></div>
+      <form id="addmelody">
+        <input id="mname" maxlength="20" required placeholder="Name" data-i18n-placeholder="own.name">
+        <input id="mnotes" maxlength="1500" required placeholder="RTTTL notes, e.g. d=8,o=5,b=140:c,e,g" data-i18n-placeholder="own.notes" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="alt wide" title="Add the melody" data-i18n-title="own.add.tip" data-i18n="own.add"><svg class="i" aria-hidden="true"><use href="icons.svg#music"/></svg>Add</button>
+      </form>
+      <form id="access">
+        <h2 data-i18n="access.title">Connection to the clock</h2>
+        <div id="clocks"></div>
+        <button type="button" id="search" class="ghost wide" title="Search for clocks on the Wi-Fi" data-i18n-title="access.search.tip" data-i18n="access.search"><svg class="i" aria-hidden="true"><use href="icons.svg#radar"/></svg>Search for clocks</button>
+        <input id="cuser" maxlength="60" placeholder="Clock's user name (if set)" data-i18n-placeholder="access.user" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+        <input id="cpass" type="password" maxlength="100" placeholder="Clock's password" data-i18n-placeholder="access.password" autocomplete="off">
+        <button class="go wide" title="Check the connection and save it" data-i18n-title="access.save.tip" data-i18n="access.save"><svg class="i" aria-hidden="true"><use href="icons.svg#save"/></svg>Check and save</button>
+      </form>
+      <p id="info"></p>
+      <button id="logout" class="ghost wide" title="Close the parents' area" data-i18n-title="parents.close.tip" data-i18n="parents.close"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Lock</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="clips" class="on" title="Ready-made animations" data-i18n-title="tab.clips.tip" data-i18n="tab.clips"><svg class="i" aria-hidden="true"><use href="icons.svg#film"/></svg>Clips</button>
+  <button data-tab="spass" title="Effects, weather, light and sounds" data-i18n-title="tab.effects.tip" data-i18n="tab.effects"><svg class="i" aria-hidden="true"><use href="icons.svg#sparkles"/></svg>Effects</button>
+  <button data-tab="malen" title="Draw pictures" data-i18n-title="tab.create.tip" data-i18n="tab.create"><svg class="i" aria-hidden="true"><use href="icons.svg#palette"/></svg>Create</button>
+  <button data-tab="text" title="Write a message" data-i18n-title="tab.text.tip" data-i18n="tab.text"><svg class="i" aria-hidden="true"><use href="icons.svg#message-square"/></svg>Text</button>
+  <button data-tab="timer" title="Start a timer" data-i18n-title="tab.timer.tip" data-i18n="tab.timer"><svg class="i" aria-hidden="true"><use href="icons.svg#timer"/></svg>Timer</button>
+  <button data-tab="uhr" title="Look of the clock and what takes turns" data-i18n-title="tab.clock.tip" data-i18n="tab.clock"><svg class="i" aria-hidden="true"><use href="icons.svg#clock"/></svg>Clock</button>
+  <button data-tab="eltern" title="Settings for parents" data-i18n-title="tab.parents.tip" data-i18n="tab.parents"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Parents</button>
+</nav>
+
+<div id="toast" role="alert"></div>
+
+<script type="module" src="app.js?v=11"></script>
+</body>
+</html>

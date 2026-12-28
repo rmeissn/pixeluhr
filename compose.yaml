@@ -1,0 +1,14 @@
+services:
+  pixeluhr:
+    build: .
+    restart: unless-stopped
+    network_mode: host  # needed so the container can find the clock on the home network (mDNS)
+    environment:
+      PORT: ${PORT:-8090}
+      CLOCK_URL: ${CLOCK_URL:-}
+      ELTERN_PASSWORT: ${ELTERN_PASSWORT:-}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - daten:/data
+volumes:
+  daten:
