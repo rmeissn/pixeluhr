@@ -572,3 +572,13 @@ def test_language_on_the_clock(env, header, lang, want):
     c.post("/api/timer", json={"seconds": 60, "lang": lang}, headers={"Accept-Language": header})
     c.portal.call(app.state.timer.finished)
     assert fake.last("/api/notify")["text"] == want
+
+
+def test_read_only_data_folder_is_reported(tmp_path, caplog):
+    tmp_path.chmod(0o500)
+    app = create_app(Clock("http://clock", httpx.MockTransport(FakeClock())), tmp_path, watch=False)
+    assert "not writable" in caplog.text
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.post("/api/drawings", json={"pixels": [1] * 256})
+        assert r.status_code == 500 and r.json() == {"detail": "error.storage"}
+    tmp_path.chmod(0o700)

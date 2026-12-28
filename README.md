@@ -3,6 +3,8 @@
 A child-friendly web interface for an Ulanzi TC001 pixel clock running AWTRIX 3 (0.98), made for a phone on the home
 Wi-Fi: clips, effects, drawing, messages, sounds, a countdown timer and a parents' area with quiet hours.
 
+![Clips, effects, drawing and timer on a phone](docs/screenshot.png)
+
 The page is in German if the browser is set to German, and in English otherwise.
 
 ## Run it locally
@@ -16,6 +18,9 @@ Then open <http://localhost:8090>. To reach it from other devices, add `--host 0
 
     cp .env.example .env    # adjust PORT and TZ
     docker compose up -d --build
+
+Data is kept in the Docker volume `daten`. If you mount a folder instead (`./data:/data`), it must belong to user 1000,
+otherwise nothing can be saved: `sudo chown -R 1000:1000 data`
 
 On an iPhone, open `http://<raspi>:8090` in Safari → Share → Add to Home Screen.
 

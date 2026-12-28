@@ -260,6 +260,11 @@ KEPT_SPACE = 32 * 1024  # Space on the clock for kept clips, the rest is for tim
 def create_app(clock: Clock | None = None, data: Path | None = None, watch: bool = True) -> FastAPI:
     store = Store(data or Path(os.environ.get("DATA_DIR", ROOT / "data")))
 
+    try:
+        store.save()
+    except OSError as e:
+        log.error("The data folder %s is not writable for user %d: %s", store.file.parent, os.getuid(), e)
+
     def bound(clock_id: str, url: str) -> None:
         store.data["clock"] = {"id": clock_id, "url": url}
         store.save()
@@ -525,6 +530,11 @@ def create_app(clock: Clock | None = None, data: Path | None = None, watch: bool
     @app.exception_handler(ClockError)
     async def clock_error(_: Request, e: ClockError):
         return JSONResponse({"detail": str(e)}, 502)
+
+    @app.exception_handler(OSError)
+    async def storage_error(_: Request, e: OSError):
+        log.error("Could not save: %s", e)
+        return JSONResponse({"detail": "error.storage"}, 500)
 
     def admin(session: Annotated[str | None, Cookie()] = None) -> None:
         if session not in sessions:

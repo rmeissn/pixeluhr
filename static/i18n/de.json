@@ -294,6 +294,7 @@
   "run.soon": "Gleich geht's los",
   "error.connection": "Keine Verbindung",
   "error.failed": "Das ging nicht",
+  "error.storage": "Der Server darf nicht in seinen Datenordner schreiben",
   "error.searching": "Suche die Uhr im WLAN …",
   "error.offline": "Uhr nicht erreichbar. Ist sie an?",
   "error.clock_locked": "Die Uhr verlangt ein Passwort. Trag es im Eltern-Tab ein.",

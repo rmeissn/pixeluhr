@@ -294,6 +294,7 @@
   "run.soon": "Get ready",
   "error.connection": "No connection",
   "error.failed": "That did not work",
+  "error.storage": "The server is not allowed to write to its data folder",
   "error.searching": "Searching for the clock on the Wi-Fi …",
   "error.offline": "Can't reach the clock. Is it on?",
   "error.clock_locked": "The clock asks for a password. Enter it in the Parents tab.",
